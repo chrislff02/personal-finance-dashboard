@@ -9,7 +9,9 @@ from database import (
     replace_transactions,
     add_transactions,
     update_transaction_category,
+    normalize_stored_dates,
 )
+from dates import parse_date
 
 # Data models
 
@@ -30,6 +32,9 @@ app = FastAPI()
 
 # Create transactions table when backend starts
 create_table()
+
+# Convert dates saved by earlier versions to YYYY-MM-DD
+normalize_stored_dates()
 
 
 # CORS configurations
@@ -168,6 +173,21 @@ async def upload_csv(
             status_code=400,
             detail="The amount column must contain numbers.",
         )
+
+    # Store every date as YYYY-MM-DD. Reject the file if any date is
+    # unreadable, before existing data is touched.
+    dates = []
+
+    for value in dataframe["date"]:
+        try:
+            dates.append(parse_date(value))
+        except ValueError:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Unrecognized date: {value}. Use a format like 2026-08-05, 08/05/2026 or Aug 05.",
+            )
+
+    dataframe = dataframe.assign(date=dates)
 
     # Automatically assign a category using the description
     dataframe["category"] = dataframe["description"].apply(

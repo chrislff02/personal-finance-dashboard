@@ -66,11 +66,8 @@ function App() {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [transactions, setTransactions] = useState<Transaction[]>([]);
-  const currentMonth = new Date().toLocaleString("en-US", {
-    month: "short",
-  });
-
-  const [selectedMonth, setSelectedMonth] = useState(currentMonth);
+  // "YYYY-MM" picked by the user; empty means the latest month with data
+  const [chosenPeriod, setChosenPeriod] = useState("");
   const [uploadMode, setUploadMode] = useState("replace");
 
   const [searchTerm, setSearchTerm] = useState("");
@@ -142,6 +139,7 @@ function App() {
       const data = await response.json();
 
       setTransactions(data);
+      setChosenPeriod("");
       setUploadedFileName(file.name);
       setLoadError("");
 
@@ -201,12 +199,28 @@ function App() {
     }
   }
 
-  // Monthly spending
-  const monthlySpending = months.map((month) => {
+  // Months that have data, oldest first
+  const periods = [
+    ...new Set(transactions.map((transaction) => transaction.date.slice(0, 7))),
+  ].sort();
+
+  const selectedPeriod = periods.includes(chosenPeriod)
+    ? chosenPeriod
+    : (periods.at(-1) ?? "");
+
+  const selectedYear = selectedPeriod.slice(0, 4);
+  const selectedLabel = selectedPeriod
+    ? formatPeriod(selectedPeriod)
+    : "No data";
+
+  // Monthly spending for the selected year
+  const monthlySpending = months.map((month, index) => {
+    const period = `${selectedYear}-${String(index + 1).padStart(2, "0")}`;
+
     const spending = transactions
       .filter(
         (transaction) =>
-          transaction.date.startsWith(month) && transaction.amount < 0,
+          transaction.date.startsWith(period) && transaction.amount < 0,
       )
       .reduce((total, transaction) => total + Math.abs(transaction.amount), 0);
 
@@ -218,7 +232,7 @@ function App() {
 
   // Selected month transactions
   const selectedMonthTransactions = transactions.filter((transaction) =>
-    transaction.date.startsWith(selectedMonth),
+    transaction.date.startsWith(selectedPeriod),
   );
 
   // Spending by category
@@ -254,7 +268,7 @@ function App() {
 
   const incomeVsExpenses = [
     {
-      name: selectedMonth,
+      name: selectedLabel,
       income: totalIncome,
       expenses: totalExpenses,
     },
@@ -274,12 +288,9 @@ function App() {
     },
   );
 
-  const displayedTransactions = [...filteredTransactions].sort((a, b) => {
-    const dayA = Number(a.date.split(" ")[1]);
-    const dayB = Number(b.date.split(" ")[1]);
-
-    return dayB - dayA;
-  });
+  const displayedTransactions = [...filteredTransactions].sort((a, b) =>
+    b.date.localeCompare(a.date),
+  );
 
   // Dashboard UI
   return (
@@ -293,12 +304,15 @@ function App() {
         <div className="dashboard-controls">
           <select
             className="month-select"
-            value={selectedMonth}
-            onChange={(event) => setSelectedMonth(event.target.value)}
+            value={selectedPeriod}
+            onChange={(event) => setChosenPeriod(event.target.value)}
+            disabled={periods.length === 0}
           >
-            {months.map((month) => (
-              <option key={month} value={month}>
-                {month}
+            {periods.length === 0 && <option value="">No data</option>}
+
+            {periods.map((period) => (
+              <option key={period} value={period}>
+                {formatPeriod(period)}
               </option>
             ))}
           </select>
@@ -388,7 +402,7 @@ function App() {
 
       <section className="dashboard-section">
         <div className="section-header">
-          <h2>Monthly Spending</h2>
+          <h2>Monthly Spending {selectedYear}</h2>
         </div>
 
         <div className="chart-container">
@@ -490,7 +504,7 @@ function App() {
 
       <section className="dashboard-section">
         <div className="transaction-section-header">
-          <h2>{selectedMonth} Transactions</h2>
+          <h2>{selectedLabel} Transactions</h2>
 
           <div className="transaction-filters">
             <input
@@ -542,7 +556,7 @@ function App() {
               {displayedTransactions.length > 0 ? (
                 displayedTransactions.map((transaction) => (
                   <tr key={transaction.id}>
-                    <td>{transaction.date}</td>
+                    <td>{formatDate(transaction.date)}</td>
                     <td>{transaction.description}</td>
 
                     <td>
@@ -582,6 +596,18 @@ function App() {
 }
 
 // Formatting helpers
+function formatPeriod(period: string) {
+  const [year, month] = period.split("-");
+
+  return `${months[Number(month) - 1]} ${year}`;
+}
+
+function formatDate(date: string) {
+  const [year, month, day] = date.split("-");
+
+  return `${months[Number(month) - 1]} ${day}, ${year}`;
+}
+
 function formatCurrency(amount: number) {
   const formattedAmount = Math.abs(amount).toLocaleString("en-US", {
     minimumFractionDigits: 2,

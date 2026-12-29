@@ -1,5 +1,7 @@
 import sqlite3
 
+from dates import parse_date
+
 DATABASE_NAME = "finance.db"
 
 # Database connection
@@ -29,6 +31,28 @@ def create_table():
         )
         """
     )
+
+    connection.commit()
+    connection.close()
+
+
+# Convert older date text such as "Aug 05"
+
+def normalize_stored_dates():
+    connection = get_connection()
+    rows = connection.execute("SELECT id, date FROM transactions").fetchall()
+
+    for row in rows:
+        try:
+            normalized = parse_date(row["date"])
+        except ValueError:
+            continue
+
+        if normalized != row["date"]:
+            connection.execute(
+                "UPDATE transactions SET date = ? WHERE id = ?",
+                (normalized, row["id"]),
+            )
 
     connection.commit()
     connection.close()
