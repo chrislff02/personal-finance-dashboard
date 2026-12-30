@@ -12,6 +12,7 @@ from database import (
     normalize_stored_dates,
 )
 from dates import parse_date
+from categorize import categorize_transaction
 
 # Data models
 
@@ -61,55 +62,6 @@ def read_root():
 @app.get("/transactions", response_model=list[Transaction])
 def get_transactions():
     return get_all_transactions()
-
-# Transaction Categorization
-
-def categorize_transaction(description: str) -> str:
-    description = description.lower()
-
-    if any(
-        keyword in description
-        for keyword in ["salary", "payroll", "deposit"]
-    ):
-        return "Income"
-
-    if any(
-        keyword in description
-        for keyword in ["trader joe", "whole foods", "walmart", "aldi"]
-    ):
-        return "Groceries"
-
-    if any(
-        keyword in description
-        for keyword in ["chipotle", "mcdonald", "restaurant", "doordash"]
-    ):
-        return "Restaurants"
-
-    if any(
-        keyword in description
-        for keyword in ["uber", "lyft", "gas", "shell"]
-    ):
-        return "Transportation"
-
-    if any(
-        keyword in description
-        for keyword in ["spotify", "netflix", "hulu", "disney"]
-    ):
-        return "Subscriptions"
-
-    if any(
-        keyword in description
-        for keyword in ["rent", "electric", "water", "internet"]
-    ):
-        return "Bills"
-
-    if any(
-        keyword in description
-        for keyword in ["amc", "cinema", "theatre"]
-    ):
-        return "Entertainment"
-
-    return "Other"
 
 # CSV upload
 
@@ -190,9 +142,12 @@ async def upload_csv(
     dataframe = dataframe.assign(date=dates)
 
     # Automatically assign a category using the description
-    dataframe["category"] = dataframe["description"].apply(
-        categorize_transaction
-    )
+    dataframe["category"] = [
+        categorize_transaction(description, amount)
+        for description, amount in zip(
+            dataframe["description"], dataframe["amount"]
+        )
+    ]
 
     # Convert Pandas dataframe into transaction dictionaries
     uploaded_transactions = dataframe.to_dict(
