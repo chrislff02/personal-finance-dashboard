@@ -49,6 +49,8 @@ Aug 08,Rent,-1400
 Aug 12,Trader Joe's,-620
 ```
 
+Column names are not case-sensitive. Amounts may include `$`, thousands separators or parentheses for negatives. Quote any amount that contains a comma, such as `"$1,400"`.
+
 Dates can be written as `2026-08-05`, `08/05/2026`, `8/5/26`, `Aug 05` or `Aug 05, 2026`, and are stored as `YYYY-MM-DD`. A date without a year gets the current year, or the previous year if that would put it in the future. Include the year for older data.
 
 The backend automatically assigns a category to each transaction based on its description.

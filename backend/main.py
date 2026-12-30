@@ -12,6 +12,7 @@ from database import (
     normalize_stored_dates,
 )
 from dates import parse_date
+from amounts import parse_amount
 from categorize import categorize_transaction
 
 # Data models
@@ -71,7 +72,7 @@ async def upload_csv(
     mode: str = "replace",
 ):
     # Make sure uploaded file is a CSV
-    if not file.filename or not file.filename.endswith(".csv"):
+    if not file.filename or not file.filename.lower().endswith(".csv"):
         raise HTTPException(
             status_code=400,
             detail="Please upload a CSV file.",
@@ -84,6 +85,17 @@ async def upload_csv(
         raise HTTPException(
             status_code=400,
             detail="The CSV file could not be read.",
+        )
+
+    # Accept headers such as "Date" or " AMOUNT "
+    dataframe.columns = [
+        str(column).strip().lower() for column in dataframe.columns
+    ]
+
+    if dataframe.columns.duplicated().any():
+        raise HTTPException(
+            status_code=400,
+            detail="The CSV has two columns with the same name.",
         )
 
     # Required columns for every uploaded CSV
@@ -115,16 +127,26 @@ async def upload_csv(
             detail="The CSV contains missing values.",
         )
 
-    # Make sure every amount is numeric
-    try:
-        dataframe["amount"] = pd.to_numeric(
-            dataframe["amount"]
-        )
-    except Exception:
+    # Stop before an empty file can replace the existing data
+    if dataframe.empty:
         raise HTTPException(
             status_code=400,
-            detail="The amount column must contain numbers.",
+            detail="The CSV has no transactions.",
         )
+
+    # Make sure every amount is numeric
+    amounts = []
+
+    for value in dataframe["amount"]:
+        try:
+            amounts.append(parse_amount(value))
+        except ValueError:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Unrecognized amount: {value}. Use a format like -45.50 or \"$1,400\".",
+            )
+
+    dataframe = dataframe.assign(amount=amounts)
 
     # Store every date as YYYY-MM-DD. Reject the file if any date is
     # unreadable, before existing data is touched.
