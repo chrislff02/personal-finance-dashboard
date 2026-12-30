@@ -50,14 +50,17 @@ const categoryNames = [
   "Other",
 ];
 
-const categoryColors = [
-  "#111827",
-  "#374151",
-  "#6b7280",
-  "#9ca3af",
-  "#cbd5e1",
-  "#64748b",
-];
+// One fixed color per category, so colors never repeat or shift by month
+const categoryColors: Record<string, string> = {
+  Income: "#111827",
+  Bills: "#2f3a4c",
+  Groceries: "#4b5563",
+  Restaurants: "#6b7280",
+  Transportation: "#8791a1",
+  Entertainment: "#a3acba",
+  Subscriptions: "#c0c8d4",
+  Other: "#dde2ea",
+};
 
 const API_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
 
@@ -451,10 +454,10 @@ function App() {
                   outerRadius={100}
                   label
                 >
-                  {categorySpending.map((entry, index) => (
+                  {categorySpending.map((entry) => (
                     <Cell
                       key={entry.category}
-                      fill={categoryColors[index % categoryColors.length]}
+                      fill={categoryColors[entry.category]}
                     />
                   ))}
                 </Pie>

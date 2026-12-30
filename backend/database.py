@@ -127,8 +127,12 @@ def update_transaction_category(transaction_id: int, category: str):
         ),
     )
 
+    updated = cursor.rowcount > 0
+
     connection.commit()
     connection.close()
+
+    return updated
 
 # Add transactions
 

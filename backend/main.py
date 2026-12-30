@@ -13,7 +13,7 @@ from database import (
 )
 from dates import parse_date
 from amounts import parse_amount
-from categorize import categorize_transaction
+from categorize import categorize_transaction, CATEGORIES
 
 # Data models
 
@@ -191,10 +191,22 @@ def update_category(
     transaction_id: int,
     category_update: CategoryUpdate,
 ):
-    update_transaction_category(
+    if category_update.category not in CATEGORIES:
+        raise HTTPException(
+            status_code=400,
+            detail="Unknown category.",
+        )
+
+    updated = update_transaction_category(
         transaction_id,
         category_update.category,
     )
+
+    if not updated:
+        raise HTTPException(
+            status_code=404,
+            detail="Transaction not found.",
+        )
 
     return {
         "message": "Category updated successfully"

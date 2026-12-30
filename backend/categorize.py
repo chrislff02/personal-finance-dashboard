@@ -13,6 +13,10 @@ CATEGORY_KEYWORDS = [
 ]
 
 
+# Every category a transaction can have
+CATEGORIES = {"Income", "Other"} | {name for name, _ in CATEGORY_KEYWORDS}
+
+
 def contains_keyword(description: str, keyword: str) -> bool:
     """Match whole words only, allowing a plural or possessive ending."""
     # Bank statements often write "UBER *EATS" or "UBER   EATS"
