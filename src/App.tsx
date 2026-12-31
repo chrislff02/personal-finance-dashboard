@@ -108,8 +108,8 @@ function App() {
   }, []);
 
   // Csv upload
-  async function handleFileUpload(file: File) {
-    if (uploadMode === "replace") {
+  async function handleFileUpload(file: File, mode = uploadMode) {
+    if (mode === "replace") {
       const confirmed = window.confirm(
         "Replace all existing transaction data with this CSV?",
       );
@@ -128,7 +128,7 @@ function App() {
     setUploadError("");
 
     try {
-      const response = await fetch(`${API_URL}/upload?mode=${uploadMode}`, {
+      const response = await fetch(`${API_URL}/upload?mode=${mode}`, {
         method: "POST",
         body: formData,
       });
@@ -147,7 +147,7 @@ function App() {
       setLoadError("");
 
       setUploadMessage(
-        uploadMode === "append"
+        mode === "append"
           ? "Transactions appended successfully."
           : "Transactions replaced successfully.",
       );
@@ -163,6 +163,30 @@ function App() {
       if (fileInputRef.current) {
         fileInputRef.current.value = "";
       }
+    }
+  }
+
+  // Load the bundled sample CSV into an empty dashboard
+  async function handleLoadSample() {
+    setUploadError("");
+
+    try {
+      const response = await fetch("/sample_transactions.csv");
+
+      if (!response.ok) {
+        throw new Error("Failed to load sample data");
+      }
+
+      const file = new File(
+        [await response.blob()],
+        "sample_transactions.csv",
+      );
+
+      // Append, so this can never erase someone else's data
+      await handleFileUpload(file, "append");
+    } catch (error) {
+      console.error("Error loading sample data:", error);
+      setUploadError("Could not load the sample data.");
     }
   }
 
@@ -374,6 +398,19 @@ function App() {
 
         {uploadError && <p className="upload-error">{uploadError}</p>}
       </div>
+
+      {!isLoading && !loadError && transactions.length === 0 && (
+        <div className="empty-state">
+          <p>No transactions yet.</p>
+          <button
+            className="sample-download"
+            onClick={handleLoadSample}
+            disabled={isUploading}
+          >
+            {isUploading ? "Loading..." : "Load Sample Data"}
+          </button>
+        </div>
+      )}
 
       {/* Summary Cards */}
 

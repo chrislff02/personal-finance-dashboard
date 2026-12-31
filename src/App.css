@@ -157,6 +157,21 @@ button {
   font-size: 0.9rem;
 }
 
+/* Empty dashboard */
+
+.empty-state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 25px;
+}
+
+.empty-state p {
+  margin: 0;
+  color: #6b7280;
+}
+
 /* Summary cards */
 
 .summary-grid {

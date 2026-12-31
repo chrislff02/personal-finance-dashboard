@@ -1,58 +1,58 @@
 date,description,amount
-Jan 05,Salary,4400
-Jan 08,Rent,-1400
-Jan 12,Walmart,-310
-Jan 16,Chipotle,-95
-Jan 22,Uber,-80
-Jan 28,Netflix,-18
+2026-01-05,Salary,4400
+2026-01-08,Rent,-1400
+2026-01-12,Walmart,-310
+2026-01-16,Chipotle,-95
+2026-01-22,Uber,-80
+2026-01-28,Netflix,-18
 
-Feb 05,Salary,4400
-Feb 08,Rent,-1400
-Feb 11,Whole Foods,-275
-Feb 17,McDonalds,-65
-Feb 21,Shell Gas,-90
-Feb 26,Spotify,-12
+2026-02-05,Salary,4400
+2026-02-08,Rent,-1400
+2026-02-11,Whole Foods,-275
+2026-02-17,McDonalds,-65
+2026-02-21,Shell Gas,-90
+2026-02-26,Spotify,-12
 
-Mar 05,Salary,4500
-Mar 08,Rent,-1400
-Mar 12,Trader Joe's,-420
-Mar 18,Doordash,-110
-Mar 23,Lyft,-70
-Mar 29,Amazon,-250
+2026-03-05,Salary,4500
+2026-03-08,Rent,-1400
+2026-03-12,Trader Joe's,-420
+2026-03-18,Doordash,-110
+2026-03-23,Lyft,-70
+2026-03-29,Amazon,-250
 
-Apr 05,Salary,4500
-Apr 08,Rent,-1400
-Apr 13,Aldi,-290
-Apr 18,Chipotle,-240
-Apr 22,Uber,-85
-Apr 27,Hulu,-15
+2026-04-05,Salary,4500
+2026-04-08,Rent,-1400
+2026-04-13,Aldi,-290
+2026-04-18,Chipotle,-240
+2026-04-22,Uber,-85
+2026-04-27,Hulu,-15
 
-May 05,Salary,4700
-May 08,Rent,-1400
-May 12,Whole Foods,-330
-May 17,Restaurant,-125
-May 20,Uber,-210
-May 28,AMC,-40
+2026-05-05,Salary,4700
+2026-05-08,Rent,-1400
+2026-05-12,Whole Foods,-330
+2026-05-17,Restaurant,-125
+2026-05-20,Uber,-210
+2026-05-28,AMC,-40
 
-Jun 05,Salary,4700
-Jun 08,Rent,-1400
-Jun 12,Walmart,-360
-Jun 18,Chipotle,-135
-Jun 22,Shell Gas,-95
-Jun 25,Amazon,-580
+2026-06-05,Salary,4700
+2026-06-08,Rent,-1400
+2026-06-12,Walmart,-360
+2026-06-18,Chipotle,-135
+2026-06-22,Shell Gas,-95
+2026-06-25,Amazon,-580
 
-Jul 05,Salary,4800
-Jul 08,Rent,-1400
-Jul 13,Trader Joe's,-410
-Jul 19,Uber,-260
-Jul 23,Netflix,-18
-Jul 29,Cinema,-50
+2026-07-05,Salary,4800
+2026-07-08,Rent,-1400
+2026-07-13,Trader Joe's,-410
+2026-07-19,Uber,-260
+2026-07-23,Netflix,-18
+2026-07-29,Cinema,-50
 
-Aug 05,Salary,4820
-Aug 08,Rent,-1400
-Aug 12,Trader Joe's,-620
-Aug 18,Chipotle,-350
-Aug 24,Spotify,-180
-Aug 28,Amazon,-620
+2026-08-05,Salary,4820
+2026-08-08,Rent,-1400
+2026-08-12,Trader Joe's,-620
+2026-08-18,Chipotle,-350
+2026-08-24,Spotify,-180
+2026-08-28,Amazon,-620
 
-Sep 01,Salary,4820
+2026-09-01,Salary,4820
