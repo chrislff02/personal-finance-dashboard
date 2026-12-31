@@ -2,6 +2,10 @@
 
 A full-stack personal finance dashboard that lets users upload transaction data, automatically categorize spending, view financial trends, filter transactions, and store data using SQLite.
 
+**Live demo:** https://personal-finance-dashboard-iota-six.vercel.app
+
+The demo has no user accounts, so please upload only sample data.
+
 ## Features
 
 - Upload transaction data from CSV files
@@ -18,6 +22,7 @@ A full-stack personal finance dashboard that lets users upload transaction data,
 - Manually update transaction categories
 - Save category changes to the database
 - Validate CSV files and show upload errors
+- Accept common date and amount formats from bank exports
 - Responsive dashboard layout
 
 ## Tech Stack
@@ -73,6 +78,10 @@ The backend automatically assigns a category to each transaction based on its de
 - The backend will run at: http://127.0.0.1:8000
 - FastAPI documentation is available at: http://127.0.0.1:8000/docs
 
+### Tests
+
+- From the backend folder, with the virtual environment active, run: python3 -m unittest
+
 ## How It Works
 
 - The user uploads a CSV file.
@@ -91,4 +100,3 @@ The backend automatically assigns a category to each transaction based on its de
 - Custom category rules
 - More advanced automatic categorization
 - Yearly financial summaries
-- Cloud deployment
